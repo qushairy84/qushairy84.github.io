@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebuah Nota — Qushairy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: raw, quiet, a little late-night; words first, nothing decorative that isn't ink.
+   IDEA: a stack of loose notes on a desk: each poem is a card, opened like pulling a page out.
+   PICTURE: the poet's own lines, set huge, appearing word by word; red signature stamped on a giant wordmark.
+   COLOUR and TYPE: warm paper + charcoal, one red ink accent; Archivo, wide and heavy for names, regular for reading.
+   LAYOUT: hero line + wordmark, filterable card grid, reader sheet that slides over a blurred page, dark curtain footer. */
+/* palette: Rice paper. Warm black, cream words, golden-bell titles, guardsman-red signature. Same in both themes. */
+:root{color-scheme:dark;
+--bg:#0A0605;--ink:#EFE3CC;--mute:#A99C87;--card:#1A110D;--line:rgba(239,227,204,.13);
+--red:#BA0101;--gold:#E99D25;--sheet:#0D0807;--paper:#EFE3CC;--sub:#A99C87;--deep:#24170F;--cream:#F6E9CF}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--sheet);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.wide{font-variation-settings:"wdth" 125;font-weight:800;letter-spacing:-.02em}
+.page{position:relative;z-index:2;background:var(--bg);transition:filter .5s ease,transform .5s ease}
+body.open .page{filter:blur(6px) brightness(.8);transform:scale(.985)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px)}
+.mark{display:block;width:64px;height:40px;background:url(signature-mood.png) center/contain no-repeat}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;border-radius:6px;padding:0 14px;min-height:44px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.chip.solid{background:var(--gold);color:var(--bg)}
+/* 90s film: grain, flicker, vignette, a tunnel light leak */
+.grain{position:fixed;inset:-60%;z-index:60;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.24;mix-blend-mode:overlay;animation:grain 1s steps(8) infinite}
+@keyframes grain{0%{transform:translate(0,0)}12%{transform:translate(-5%,-8%)}25%{transform:translate(-12%,4%)}37%{transform:translate(6%,-14%)}50%{transform:translate(-4%,12%)}62%{transform:translate(-14%,-2%)}75%{transform:translate(10%,6%)}87%{transform:translate(2%,-6%)}100%{transform:translate(0,0)}}
+/* hero */
+.hero{display:grid;gap:clamp(24px,4vw,48px);padding-top:clamp(24px,5vw,72px)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end}
+h1{margin:0;color:var(--gold);font-size:clamp(32px,4.6vw,52px);line-height:1.05;text-wrap:balance;font-weight:800;font-variation-settings:"wdth" 112}
+.intro p{margin:0;max-width:46ch;color:var(--mute)}
+.stage{min-height:clamp(220px,30vw,340px);display:grid;align-content:center;gap:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(24px,4vw,48px) 0}
+.say{margin:0;font-size:clamp(28px,4.4vw,56px);line-height:1.12;font-weight:300;max-width:22ch;text-wrap:balance}
+.from{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;color:var(--mute);font-size:14px}
+.from button{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+.brand{position:relative;line-height:.84;font-size:clamp(60px,16.4vw,240px);margin:0;width:100vw;margin-left:calc(50% - 50vw);white-space:nowrap;overflow-x:clip;overflow-y:visible;padding-bottom:.04em;user-select:none;isolation:isolate}
+.track{position:relative;z-index:1;display:flex;width:max-content;animation:marquee 90s linear infinite}
+.track span{padding-right:.28em}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.brand .stamp{position:absolute;left:50%;top:50%;width:min(48%,620px);aspect-ratio:723/473;background:url(signature-mood.png) center/contain no-repeat;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+/* words */
+.w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.35em);transition:opacity .7s ease,filter .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d)*55ms)}
+.in .w,.w.in{opacity:1;filter:none;transform:none}
+/* index */
+.ixhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+h2{margin:0;color:var(--gold);font-size:clamp(32px,4vw,48px);line-height:1.05}
+.count{color:var(--mute);font-size:14px}
+.ix{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px}
+.filters{display:grid;gap:18px;align-content:start;position:sticky;top:84px}
+.fgroup{display:grid;gap:6px}
+.fgroup h3{margin:0 0 2px;font-size:13px;font-weight:700}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.f{border:0;border-radius:4px;background:var(--card);min-height:44px;padding:0 10px;text-align:left;font-size:14px}
+.f[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:300px;padding:18px;background:var(--card);border-radius:8px;transition:opacity .35s ease,filter .35s ease,transform .35s ease,background .25s}
+.card:hover{background:color-mix(in srgb,var(--card) 70%,var(--ink) 8%)}
+.card:hover .cl{transform:translateY(-4px)}
+.card:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.card.off{opacity:.08;filter:blur(3px);transform:scale(.97);pointer-events:none}
+.card.gone{display:none}
+.cn{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.cl{font-size:clamp(20px,1.9vw,26px);line-height:1.2;font-weight:300;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;transition:transform .4s ease}
+.ct{color:var(--gold);font-size:clamp(19px,1.6vw,22px);line-height:1.12;font-weight:800;text-transform:uppercase;font-variation-settings:"wdth" 118}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tags span{font-size:12px;padding:3px 7px;border-radius:3px;border:1px solid var(--line);color:var(--mute)}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--mute)}
+/* reader */
+.reader{position:fixed;inset:0;z-index:40;display:flex;justify-content:flex-end;visibility:hidden;pointer-events:none}
+.reader .veil{position:absolute;inset:0;background:rgba(0,0,0,.25);opacity:0;transition:opacity .4s}
+.sheet{position:relative;width:min(820px,100%);height:100%;background:var(--sheet);color:var(--paper);transform:translateX(100%);transition:transform .6s cubic-bezier(.7,0,.2,1);display:flex;flex-direction:column}
+body.open .reader{visibility:visible;pointer-events:auto}
+body.open .reader .veil{opacity:1}
+body.open .sheet{transform:none}
+.sbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px clamp(16px,4vw,40px);border-bottom:1px solid rgba(143,191,163,.14)}
+.sbar .chip{background:var(--deep);color:var(--paper)}
+.sbar .chip.solid{background:var(--gold);color:var(--sheet)}
+.sbody{flex:1;overflow-y:auto;padding:clamp(28px,6vw,72px) clamp(16px,6vw,72px) 120px;overscroll-behavior:contain}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);font-size:14px}
+.ptitle{margin:14px 0 6px;color:var(--gold);font-size:clamp(40px,7vw,80px);line-height:1;text-transform:uppercase;text-wrap:balance}
+.ink{display:block;width:min(340px,70%);height:22px;margin:4px 0 40px}
+.ink path{stroke:var(--red);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.6,.1,.2,1) .25s}
+body.open .ink path{stroke-dashoffset:0}
+.stz{margin:0 0 1.6em;font-size:clamp(19px,2vw,23px);line-height:1.65;font-weight:300;max-width:34em}
+.ln{margin:0}
+.end{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:56px;padding-top:24px;border-top:1px solid rgba(143,191,163,.14)}
+.sig{width:150px;height:96px;background:url(signature-mood.png) left center/contain no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path 1.4s cubic-bezier(.6,.1,.2,1)}
+.sig.in{clip-path:inset(0 0 0 0)}
+.nav{display:flex;gap:6px}
+/* footer curtain */
+.foot{position:sticky;bottom:0;z-index:1;background:var(--red);color:var(--bg);display:grid;gap:clamp(40px,8vw,120px);padding-bottom:0;overflow:hidden}
+.frow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+.frow p{margin:0;max-width:44ch;color:var(--cream)}
+.frow .big{font-size:clamp(22px,3vw,40px);font-weight:400;color:var(--bg);text-decoration:none}
+.fbrand{width:100%;max-width:1240px;margin:0 auto;padding-bottom:clamp(28px,4vw,56px);line-height:.88;white-space:nowrap;text-align:left;color:var(--bg)}
+.fit{display:block;width:fit-content;font-size:clamp(40px,9vw,140px)}
+.fsm{display:block;width:fit-content;margin-left:auto;font-size:clamp(22px,5.2vw,74px);line-height:.92}
+.fsm+.fit{margin-top:.04em}
+.fbrand b{color:var(--ink);font-weight:inherit}
+.foot .small{color:var(--cream)}
+.small{font-size:13px;color:var(--sub)}
+@media(max-width:900px){.ix{grid-template-columns:minmax(0,1fr)}.filters{position:static}.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.intro{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.card{min-height:220px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.top .chip span{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.w{opacity:1;filter:none;transform:none}.brand .stamp,.sig{clip-path:none}.ink path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="page" id="page">
+<header class="top">
+<a class="mark" href="#home" aria-label="Qushairy, back to top"></a>
+<div class="chips">
+<button class="chip solid" id="rand" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Random poem</span></button>
+<a class="chip" href="#index">Index</a>
+</div>
+</header>
+
+<section class="band" id="home">
+<div class="wrap hero">
+<div class="intro">
+<h1>A so-called poet is trying to write.</h1>
+</div>
+<div class="stage">
+<p class="say" id="say"></p>
+<div class="from"><span id="fromt"></span><button type="button" id="openline">Read the whole poem</button><button type="button" id="nextline">Another line</button></div>
+</div>
+<p class="brand wide" id="brand" aria-label="Sebuah nota dari Qushairy"><span class="track" aria-hidden="true"><span>SEBUAH NOTA DARI QUSHAIRY</span><span>SEBUAH NOTA DARI QUSHAIRY</span><span>SEBUAH NOTA DARI QUSHAIRY</span><span>SEBUAH NOTA DARI QUSHAIRY</span></span><span class="stamp" aria-hidden="true"></span></p>
+</div>
+</section>
+
+<section class="band" id="index">
+<div class="wrap">
+<div class="ixhead"><h2 class="wide">The archive</h2><span class="count" id="count"></span></div>
+<div class="ix">
+<aside class="filters" aria-label="Filter poems">
+<div class="fgroup"><h3>Language</h3><div class="fgrid" data-key="l"></div></div>
+<div class="fgroup"><h3>Year</h3><div class="fgrid" data-key="y"></div></div>
+</aside>
+<div class="grid" id="grid"></div>
+</div>
+</div>
+</section>
+<div style="height:1px"></div>
+</div>
+
+<footer class="band foot">
+<div class="wrap frow" style="width:100%;padding-top:clamp(40px,6vw,80px)">
+<p>Thank you for reading this far. If a line stayed with you, I'd like to hear about it.</p>
+<a class="big" href="#home">Back to the first line ↑</a>
+</div>
+<p class="small wrap" style="width:100%;margin:0">Contact links go here once they're ready.</p>
+<p class="fbrand wide" id="fbrand" aria-label="Sebuah nota dari Qushairy"><span class="fsm" data-r=".32" aria-hidden="true">SEBUAH</span><span class="fsm" data-r=".54" aria-hidden="true">NOTA DARI</span><span class="fit" aria-hidden="true">QUSH<b>A</b>IRY</span></p>
+</footer>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+<div class="veil" id="veil"></div>
+<div class="sheet">
+<div class="sbar">
+<span class="small" id="pos"></span>
+<div class="chips"><button class="chip" type="button" id="prev" aria-label="Previous poem">←</button><button class="chip" type="button" id="next" aria-label="Next poem">→</button><button class="chip solid" type="button" id="close">Close</button></div>
+</div>
+<div class="sbody" id="sbody">
+<div class="meta" id="pmeta"></div>
+<h2 class="ptitle wide" id="ptitle"></h2>
+<svg class="ink" viewBox="0 0 340 22" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13 C 70 8, 150 10, 220 12 S 320 19, 337 6" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>
+<div id="pbody"></div>
+<div class="end"><div class="sig" id="sig" role="img" aria-label="Qushairy's signature"></div><span class="small">Sebuah nota dari Qushairy.</span></div>
+</div>
+</div>
+</div>
+
+<script>
+{
+const P = [{"t":"Metamorphosis","l":"EN","d":"2021-12-09","k":"Self","s":[["Same timeline, different soul,","A transformation i can't hold,...","For years, i try to reach that altitude,","Hoping so, that i dont fortitude,..","Let the light be shed, may the darkness be the void,","Never let the great jester pull me into the grey."]]},{"t":"You Cross My Mind.","l":"EN","d":"2021-12-09","k":"Love","s":[["I think I'm gonna relapse, cause i feel something in my heart for you.","You cross my mind like a thunderstorm, i can't afford more of this feeling.","I rather take the red pill then the blue one, so i can hit reality again.","I began to miss you in my mornings and my midnight.","I began wondering, do you ever feel anything when i miss you.","I pray you feel the energy in the distance, so we can fall in love for once.","I'm starting to regret my choice, it felt like I'm stuck in a loop, where i can't escape.","Everywhere i go, i began to think you was there","My Imagination became My Illusion,","I'm losing my sanity each time I've think of you.","So help me god, how can i go through this."]]},{"t":"Pray 4 Love","l":"EN","d":"2021-12-18","k":"Love","s":[["It's almost new year eve,","I wonder how 2022 gonna be like?","I'm about to enter a new chapter in my life,","And also try to leave things in the past.","I ponder, how contrivance would be?","Is there will be new relationship?","Or is there will be new heartbreak?","I'm no stranger to unrequited love,","I've always been by blindsided by their persona.","I've always have been lovesick,","Nonchalantly is their only play,","When they think that makes me okay?","But who am i to say, I'm only just a fool."]]},{"t":"Blank Spot.","l":"EN","d":"2022-07-10","k":"Self","s":[["In the light of me, being gone for a few months not writing","To my surprise, working life has made me indifferent","Considering, im gaining new experience and learning new things","However, it put me in a place filled with happiness and sadness","By contrast, my heart is loaded with Blank Spot","Yet, closure is i eager to find","Ultimately, Desultory thoughts have led me to nowhere."]]},{"t":"Bunga Mawar","l":"EN","d":"2022-08-11","k":"Love","s":[["Just take my heart and stab with a knife or do whatever with it, as long i know we felt something, i described you as a","Rose embedded with thousand thorns,","whenever I'll hold it, i bleed.","Being surrounded by your bouquet of pain,","waiting to be thrown at my misery.","I don't understand, why not just go for the kill?","What seems to be special about this.,","why I'm withstanding the horror,","i guess we never know..."]]},{"t":"Tanpa Tajuk","l":"BM","d":"2022-11-22","k":"Love","s":[["is there a chance?","or i never stood a chance?","sakit hati bila tiada peluang diberi,","selalu akan jadi yang kedua,","adakah ini sebab bangsa dan agama atau diriku,","aku keliru...","penat,","lelah,","mesej sudah diterima, hanya mampu untuk berdiam diri dan beri ucapan yang baik,","manakala aku terpaksa terima kekalahan ini,","Tak ada yang muncul setelah kegelapan selain cahaya, tak ada yang muncul setelah kesedihan selain kebahagiaan."]]},{"t":"Slight Dent On Me","l":"EN","d":"2023-11-14","k":"Love","s":[["I never had a clue, what she needs","No subtle hints, always took a hit","Something is draining me, like a leech","Collected and calm, having my cigarette before she spits"],["Test my mentality, just to see my reactions","Familiar spot, i had been on both sides","Her words are like ember, i need to take precautions,","I'm in the depth, make sure there no tides."]]},{"t":"Adolescence","l":"EN","d":"2024-01-15","k":"Love","s":[["Before the year of adolescence,","Love was a nature without bias,","But now, its a force of solidarity,","If asked, there will be no pity,"],["Living through the cracks,","Watching the world in the alternate,","Disturb by the overthinkers,","Life was so simple until i began to tinker,"],["Walking into the unfamiliar,","Hoping to see something different,","Theres a place i can't go near,","Somehow, its a place i feel indifferent,"],["Getting drain by the world energy,","To find the one, its not so many,","Nothing new with these nonchalant behaviour,","We are just two souls that in need of a saviour."]]},{"t":"Hang Li Po","l":"EN","d":"2024-01-19","k":"Roots","s":[["She big on History,","Crawling out of her misery,","Strongest one I've ever seen,","Connecting the dots, its a keen","Traditionally inspired, thats a thing","Came from a far, i hear a ring","Born as a malaysian, wearing that kebaya","But she took interest, batik from surabaya,","Casually talking about the straits of melacca,","I remember the old people saying \"Sejarah ini penuh dengan warna\"","At the end of the conversation, she asked","Whats my Wechat, now thats funny..."]]},{"t":"(Primordial)","l":"EN","d":"2024-01-19","k":"Roots","s":[["Conflicted by the beginning,","Have to choose between religion and culture,","God always have a plan for something,","Difficult to decide, this pain is a vulture"],["Many greats have passed away,","Too many Philosophy left to be unseen,","People keeping me up, i won't turn a stray","Generational wisdom, i tend to lean"],["These eyes have seen many","These ears hear a voice","Consume too much, its plenty","I knew the risk, its my choice"],["I wish I've know this sooner","Expectations has yet to be announce,","I can see the future,...","You know that future of the bounce?"]]},{"t":"Foot Soldier","l":"EN","d":"2024-02-02","k":"Self","s":[["I see your face everywhere i go,","Such a small space in this big world,","Really wanna get close but i don't,","Not even gonna write the same word,"],["I'm just a foot soldier stepping into society,","Charge myself to the brigade,","Following orders, head towards fatality","When this end, I've seen my life in crossfade."]]},{"t":"Kedatangan Nanyang","l":"BM","d":"2024-02-18","k":"Roots","s":[["Sudah moyang mu berhijrah ke Malaya,","Menjauhi diri daripada kerajaan Manchu,","Ganas nya ombak di laut, harus berlayar","Tidak sanggup kembali kerna takut di acu,"],["Pantas ke hadapan, ada si ghadis ini","Pelbagai Ilmu telah turun pada generasi dia,","Lidah dia fasih dalam tiga bahasa, itu pasti","Menegak tradisi, penting bagi dia"],["Penemuan pertama ku telah jatuh cinta,","Si Nanyang pun juga merasa perasaan ini,","Walaupun dunia kita berbeza, jangan biar di rentak","Kita hanya dua manusia menyimpan perasaan dalam ini,"],["Beri sedikit waktu, biar cinta datang nanti","Setiap permulaan akan ada yang di tulis","Perlu di bersabar dengan ikhlas hati,","Perjalanan kita baru nak bermula lukis."]]},{"t":"29th","l":"EN","d":"2024-02-29","k":"Time","s":[["Leap year of the dragon,","Many blessings come in the way,","Some of the things will be gone,","I hope good things come this way."],["Still dealing with the loss from last year,","Coping with emotions that can't be explained,","Praying for a voice to whisper in my ear,","As if I could just reduce the pain."],["Grateful always comes with self reflection,","But sometimes it also comes with a few conflicts,","Standing on two sides with no motion,","Began to wonder, if there any clicks"],["A journey I must persevere.","The distance which is not near,","There's only one voice I hear.","Maybe you will know in the next 4 years."]]},{"t":"Droplets","l":"EN","d":"2024-03-22","k":"Self","s":[["Rock n roll behaviour, comes with a jazz tempo","Love for hip hop, just another poet from the tranches"],["Standing in the shallow river,","Ramadan has been the coldest season,","There's a bigger threat incoming,","Just when the water is clear, it suddenly turns red"],["Spending time with the wise, turns out they see all lies,","Consume too much philosophy, it might take control of your destiny","These woods have eyes around them,","Only the unfortunate can see what inside them"],["Unnatural penmanship, no one know whos handwriting","Those who have the idea might be stuck by lightning,","Whats the key to achieve true happiness,","All i see a man, filling the gap of his loneliness."]]},{"t":"Broken Statue","l":"EN","d":"2024-03-26","k":"Self","s":[["Clear pattern of stoicism,","Develop some sort dangerous behaviour,","The brain has just put into silence,","Soul eater, essence of life has been devoured."],["A guitar with no strings,","Theres no tune to play with,","Too much risk, too many thing to lose","Path towards greatness has not been so virtue."],["Life has given the third option,","This gun came with no silencer,","Modern era breed broken masculinity,","None of these kids understand hardship."],["Burn all these statue,","Kill all these philosophy,","Time to retired, great scholar","The word of bond is dead."]]},{"t":"Depth of Butterflies","l":"EN","d":"2024-04-07","k":"Love","s":[["Your the air that i breath,","Your the water that i seek,","The flowers in the garden, i wouldn't sheath","No one knows about us, it's never gonna leak"],["It's always the first sight that cause trouble,","Some pleasures in life has make me humble,","Carefully watching my step, so i wouldn't tumble","There's a moment when the heart is rattling, it's a rumble"],["I wish we had more time,","Cause our encounter was short lived,","We are in the state to reach our prime,","Building goals together so we could strived,"],["Orbiting around there's a blue moon, i might named after you","It's like they always say, it might be a start of something new."]]},{"t":"Lonely at Eid","l":"EN","d":"2024-04-09","k":"Roots","s":[["Home, home is just subjective thing","Crashing between these two identities,","Even wonder, if im accepted to my own people","Pulling the taboo in culture and religion,","I cut out the cords"],["Standing alone in the street,","Pickering about the losses,","Don't know where this life gonna meet,","Till today i still feel those heat."]]},{"t":"For All The Batik","l":"EN","d":"2024-04-13","k":"Roots","s":[["For the batik I've collected,","For the songket I've shown,","This love, about to be resurrected","They wish they had, they try to frown"],["Landed in subang jaya,","All i see, all these kebaya,","In the night of hari raya,","Mataku penuh dengan Cahaya,"],["All these hardship, tidak semudah","She need to teach me, how to feel","Maruah ku sering di ludah,","She kept asking how i deal,"],["Put into a simple words,","I say, life must go on","Its time to build a new world,","Mula serangan, waktu dawn."]]},{"t":"16","l":"EN","d":"2024-04-16","k":"Time","s":[["Each year, a candle has been blown out","This mark the 24th time, i exist in this planet","Life has taught me many things,","Life has taken and given so many things aswell"],["In the presence of being alive,","It built me to become more grateful,","In the mist of my downfall,","All the negatives turned into positives,"],["Past memories started to kindle,","I put out the fire, so i wouldn't swindle","Where can i find all these great philosophy,","Theres some arts i would like to copy,"],["Every new year, new challenges","So this year, i figure to switch up abit","Im taking everything, leave no balances","If there is an opportunity, i will grab it."]]},{"t":"Masa","l":"BM","d":"2024-04-20","k":"Time","s":[["Tiada masa bisa di ganti dengan mu,","Tiada masa bisa memutar balik rupamu,","Masa itu hanya mampu berjalan ke hadapan,","Masa itu juga memberi kita ruang untuk di kenang."],["Begitu berharga kita lalui bersama,","Kita akan pasti Tua, rupa kita sudah hilang dan suara kita makin lelah","Begitu istimewa masa dahulu kita bersama,","Zaman muda kita hanya akan tinggal sesebuah potret di dalam album foto yang takkan di ubah."],["Masa muda harusnya kita mengambil kesempatan,","Biar orang kata pasal kita, kita baru nak bermula jalan dalam hidup ini,","Mari kita berkarya sama-sama, biar meraka tahu ia hasil tempatan","Aku akan tetap bersamamu hingga ke nafas terakhir ku dalam muka bumi ini."]]},{"t":"Middle Out","l":"EN","d":"2024-04-29","k":"Self","s":[["Where to begin,","This is a journey with no start,","I'm Stuck in the between,."],["Every cliques,","Every trend,","I've already step into it,.."],["I've reach middle out,","No where to be seen,","No where to escape,..."],["A path need to be chosen,","A destination must be set,","Otherwise i end up in torture,...."]]},{"t":"Soup","l":"EN","d":"2024-05-19","k":"Love","s":[["Standing in the puddle, she shot me like Warhol","Water just turn red, my body is filled with holes","Using the words, apparently she got decieve","Many more pain incoming, im on the receive"],["The spotlight is getting dimmer,","Life is about to get more normal,","In this world, where its filled with sinner,","When coughing blood is abnormal,"],["Hot and humid, i felt the warmth","The air is not clean, i got poison","None expected this, i wasn't informed","The eyes make it soo, it was all just an illusion"]]},{"t":"Disconnected","l":"EN","d":"2024-05-26","k":"Self","s":[["Disconnected,","unwind,","time to free the mind..."]]},{"t":"From KL to Seoul","l":"EN","d":"2024-06-04","k":"Love","s":[["Viewing from KL to Seoul, I'll be seeing you alot,","From minds and hearts and soul, I'll be missing you alot","Beautiful encounter was never a mistake,","Not spending time with you, it was a big mistake,"],["Your touch is like the ghost from the past,","I'm trying revive that moment, so it could last,","Texting you on the phone, got me excited with this world wide connections,","Life has given me stress, you are my perfect escape directions,"],["Giving a chance might not be so bad,","I had a great time with you, it was the best,","Care to join me, if you wanna make new plans,","Making Memories, so it would forever be last."]]},{"t":"Her Eyes","l":"EN","d":"2024-06-05","k":"Love","s":[["There's a universe in her eyes.","You can see the cosmos in her irises.","Platonic behavior, she kept repeating.","Unpredictable movements, I always keep guessing."],["Kuala Lumpur became my centerpiece,","A journey with no limits, I increase","Observation tool, it's nice to see,","Here's where I come to make my peace."]]},{"t":"Beans","l":"EN","d":"2024-06-06","k":"Time","s":[["No beans without the roots,","Where to find any good loot,","I wonder where it lurks,","Can't even dig for dirt,"],["Eternal friendship,","Came with same line frequency,","One ship is about to be sailed,","People already seen our delinquency,"],["Too many journey need be step ahead,","Had so much fun, alot of things need to be said,","I will miss you very much, Cold","Have a safe flight, my dear friend"],["Cobronica awaits."]]},{"t":"Encore une fois","l":"EN","d":"2024-07-28","k":"Love","s":[["You became the inspiration for morning and midnight.","You bring the calm when the situation is about to explode.","You brought me vision when I was blinded by my ego and pride.","You introduced peace in this rocking world full of violence."],["I don't want to repeat old mistakes.","I want to make a new one.","I don't care how much it's going to take.","I only care if you're the one."],["I ask for this chance that I never got.","My role here is to be your lover, never got to reach the full potential.","This feeling got me nervous again, I'm afraid.","Now I have built a new source of bravery and hope everything goes well from here."],["Allow me to love you for who you truly are.","I must begin to care for my happiness and sadness.","No more lingering around, that's limbo.","In conclusion, I have to try one more time."]]},{"t":"So-Called Poet","l":"EN","d":"2024-12-11","k":"Self","s":[["A so-called poet is trying to write.","A so-called poet is determined to change the tides.","It came from a handwriting disguised as a poser,","that soon could fabricate the storylines of certain others.","Meaningless things are for those who couldn't care.","Meaningful things are for those who are driven by a purpose.","The ink that bleeds preys on misfortune.","The pen that he willed could grant him great fortune.","A decision is always made with a certain handwriting.","It's a mystery how a handwriting can control the world.","The walls have been carved; ancient times have archaeologists figuring it out.","The answer is always there; it's just left to be solved.."]]},{"t":"Miles Away","l":"EN","d":"2024-12-13","k":"Time","s":[["Every step was taken,","Many just came,","Many just went,"],["To preserve it,","It must be in the present,","Not in the past."],["Getting into this situation,","Put life on overdrive,","Every sense became mild."],["If things are getting out of reach,","Be calm.","There's another road you can take."]]},{"t":"Drive","l":"EN","d":"2025-01-31","k":"Self","s":[["I can't put my pen down now; I may have lost a bit.","In the future, something must happen for me to live a little.","There's a halo waiting for me; I can't wait to stand on the other side.","But there was a dark road, and now it's open; I will take this ride."],["Is there a downfall if there's no edge to stand on?","Every piece I've torn down, I rebuild with love.","My mind shall remain unfazed, even in a cold-hearted place like Antarctica.","Giving myself a wind to flow through, this journey may be mystical."]]},{"t":"I am Amused","l":"EN","d":"2025-03-13","k":"Love","s":[["You're the one who stops me from being me,","I have to remove certain things because of you.","My worries fade, replaced by your beauty,","The sense of shame—you know how to let it loose."],["The past defines who we are,","The future decides what we become.","You've come so far on this long journey,","Telling your stories, though many misunderstood."],["Your life is a canvas, painted with many colors,","The composition of your body, a natural artist's touch.","You weep and cry, revealing your flaws,","I know you've endured the hardest of trials."],["Every step you take leaves petals of roses,","The petals may bleed, but it's okay.","I know you're the strongest, filled with strength,","Any obstacle you face will only shape you."],["I'm only a fragment of your reality,","I long to see you shine.","But some things are beyond my ability,","I'm searching for someone to call mine."]]},{"t":"Cautious","l":"EN","d":null,"k":"Love","s":[["In the alternative setting,","The word NEW has set to be spoken,","New environment, new faces, new emotions and a new journey,","To be adventurous, it might not be too late","On the whim, i feel there's something in the air,","Like a presence of somebody,","A familiar feeling is creeping up on me,","But this time it came differently,","Hard to picture, hard to describe","Then i came across you,","In a room fulls of flashings lights and 808s,...","I'm cautious to approach,","Cause you threw my confidence out the window,","Overthinking, has got on the negatives","Where the possibilities are endless,","Got me afraid, that you will go away","Cause you are the blue moon im looking for,","What can i do now is see you from a far and smile,","In the end, i just kept all to myself."]]},{"t":"Separuh Nafas","l":"EN","d":null,"k":"Love","s":[["She took half of my breath again,","I'm not the one who you used to know, im trying to erase every trace of you,","Somehow you manage get in and out as ones please,","Now your problem became my problem,","Hoping to find an answer without even showing your grace.","As i move forward, you pulled me backwards.","So many gunpoint you aim at me, i manage to survive your bullets,","Through your manipulation i understand.","For now, i have to say farewell,","You no longer deserve who i am now."]]},{"t":"Markas Peperangan","l":"BM","d":null,"k":"Roots","s":[["Matahari mula membangkit,","Di waktu pagi mula berbau asap yang busuk,","Setitis darah yang jatuh di atas pasir,","Beribu bayi mula menghilang,","Perbagai generasi telah mati,","Lihat awan mereka merah, ia itu sakti,","Kota yang suci telah di ubah suai","Lihat keadaan sekarang, ia terburai","Lihat mata dengan lensa LED,","Manusia disana merana,","Kita beri pertolongan yang mana kita mampu,","Keseksaan mereka hanya tuhan yang tahu,","Pakaian berwarna hijau melahirkan sebuah maksud,","Rakyat mula merusuh demi kebebasan negara tersebut,","Tidak mengira bangsa atau agama,","Dunia telah menentukan apa itu kebetulan."]]},{"t":"Tenaga","l":"BM","d":null,"k":"Time","s":[["Andai kata aku tidak sekuat macam dahulu,","Adakah anda bersama dengan ku,","Seandainya, Pemikiran ku tidak sempurna lagi,","Adakah awak akan mempertahankan ku","Perjalanan ku sudah makin perlahan,","Usia ku makin meningkat,","Badan sudah merosot, ku telah telan seribu bahan,","Aku tahu pengembaraan ku akan jadi singkat,","Hidup sentiasa bergerak dengan menarik,","Setiap hari akan berubah, bagaikan saham","Pencarian yang aman, aku harap kau tarik","Sebelum ku hilang, jangan bawak ku ke jahanam..."]]},{"t":"Head Left Bleeding","l":"EN","d":null,"k":"Self","s":[["Thousands sharp words entered my head,","It crack my skull open and left me bleed,","Too much information with so many layers,","Can't even catch my breath, you left me at dire"]]},{"t":"Refinement","l":"BM","d":null,"k":"Love","s":[["Jauh batu utara, ada si sebuah jelita","Di tembok selatan, lahirnya sebuah lelaki,","Takdir telah mecari kita berdua, di saat yang perlu","Perjalanan kita baru juga bermula, masa ini terlalu indah bagi kita."],["The thoughts you produce,","The things that you create,","Everything you touch,","Always came up beautiful,"],["Dengan kaca mata mu, selalu membawa pandangan yang sempurna","Lalu kamu berlagu, ia mendatang ketenangan","Tiada akan berlebih, semua sudah mencukupi","Aku bersyukur, kamu dalam hidup ku"],["The refinement taste you have, That leaves a remarkable impression,","The pressure that applies, you seem to smooth it out","A blue moon rises somewhere, that scene is rare,","Somewhat it landed on me, your precious value is that you care..."]]},{"t":"Sedikit Masa Untuk Dipinjam","l":"EN","d":null,"k":"Time","s":[["In the moment of the time that i could chase and buying some time that i could borrowed.","Trying to reclaim of what is lost, in order to sacrifice some in the future,","It begins to question what does really mattered,","Or what does not really mattered","Fowarding my life at the pace i could begone any day, my physical is slowly fading away from my soul.","I felt nothing as i know that im at the mercy of time itself,","What i could do if i make my peace now,","As the strongest willed the metal, but the body is crumbling down","Im sure it would break any day soon..."]]},{"t":"Sub Level Pressure","l":"EN","d":null,"k":"Self","s":[["This level of stress comes with toxic masculinity,","A mind that is trapped by the idea of stoicism,","Well, it's time to confront myself.","Cannot leave some areas vulnerable, because the capital is cruel."],["Many more mirrors to be placed,","Many more doors to be broken,","Too much reflection might end up with broken frames,","Where this heart can't leave to rest."],["Pushing too much thinking can consider myself a narcissist,","Way too many words, can't even start with a simple philosophy.","An identity I cover with cotton fabrics,","Putting on glasses, as if I'm Clark Kent."],["Holding the grudges, no way to let loose,","I wanna see how far my intentions will go,","This ego is fueled with gas and fire, no Tesla coils.","Wait, now I wanna see how it ends now?."]]},{"t":"Tumpahnya Beras","l":"BM","d":null,"k":"Love","s":[["Sudah beribu kata terhambur di sini,","Tiada lagi makna yang tertinggal di hati,","Cuma rindu yang melekat tak terperi,","Seperti padi menguning di perjalanan mati."],["Kau pelaku indah dalam cerita usang,","Di hamparan sawah ku jejak kesepian,","Mencari wangi yang kau tinggalkan sayang,","Sebelum fatamorgana jadi kepalsuan."],["Berdosa cinta ini, kau harus tahu,","Kerasnya hati kini jadi debu,","Aku pergi sebelum kau tersedu,","Bulan dan matahari saksi bisu."],["Langit tinggi, menganas di dada,","Bintang berkelip bagai tanya,","Angin berubah, takdir berganda,","Ku melangkah mencari makna."],["Seribu tahun ku rela tiduri,","Salji utara tutupi bicari,","Bukan larangan yang ku cari,","Tapi waktu yang enggan kembali."],["Cobronica, akhir pengembaraan,","Awan mendung jadi teman,","Mungkin malam ini pertemuan,","Esok... ku hilang tanpa jejakan."]]}];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+P.forEach((p,i) => { p.no = String(i+1).padStart(2,'0'); p.y = p.d ? p.d.slice(0,4) : 'Undated'; p.id = slug(p.t) || 'poem-'+p.no; });
+const fmt = d => { if(!d) return 'Undated'; const [y,m,dd] = d.split('-'); return (+dd)+' '+MON[+m-1]+' '+y; };
+const langName = l => l === 'BM' ? 'Bahasa Melayu' : 'English';
+const words = (line, start) => line.split(/\s+/).filter(Boolean).map((w,i) => '<span class="w" style="--d:'+(start+i)+'">'+esc(w)+'</span>').join(' ');
+const $ = id => document.getElementById(id);
+
+/* hero: one line at a time */
+const lines = [];
+P.forEach((p,pi) => p.s.forEach(st => st.forEach(l => { const n = l.split(/\s+/).length; if(n >= 4 && n <= 14) lines.push([l,pi]); })));
+let cur = -1, timer = null;
+function showLine(){
+  let k; do { k = Math.floor(Math.random()*lines.length); } while(k === cur && lines.length > 1);
+  cur = k; const [l,pi] = lines[k]; const say = $('say');
+  say.classList.remove('in'); say.innerHTML = words(l,0);
+  $('fromt').textContent = 'From “'+P[pi].t+'”, '+P[pi].y;
+  requestAnimationFrame(() => requestAnimationFrame(() => say.classList.add('in')));
+  clearTimeout(timer); timer = setTimeout(showLine, 7000);
+}
+$('nextline').addEventListener('click', showLine);
+$('openline').addEventListener('click', () => openPoem(lines[cur][1]));
+const stage = document.querySelector('.stage');
+stage.addEventListener('mouseenter', () => clearTimeout(timer));
+stage.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(showLine, 4000); });
+
+/* filters */
+const opts = { l:[['all','All'],['EN','English'],['BM','Melayu']], y:[['all','All'],...[...new Set(P.map(p=>p.y))].sort((a,b)=>(a==='Undated')-(b==='Undated')||a.localeCompare(b)).map(y=>[y,y])] };
+const sel = { l:'all', y:'all' };
+try { const s = JSON.parse(localStorage.getItem('qush-filters')||'{}'); for(const k in sel) if(s[k] && opts[k].some(o=>o[0]===s[k])) sel[k] = s[k]; } catch(e) {}
+document.querySelectorAll('.fgrid').forEach(g => {
+  const key = g.dataset.key;
+  g.innerHTML = opts[key].map(([v,lab]) => '<button class="f" type="button" data-v="'+esc(v)+'" aria-pressed="'+(sel[key]===v)+'">'+esc(lab)+'</button>').join('');
+  g.addEventListener('click', e => { const b = e.target.closest('.f'); if(!b) return; sel[key] = b.dataset.v; g.querySelectorAll('.f').forEach(x => x.setAttribute('aria-pressed', x === b)); applyFilter(); try{localStorage.setItem('qush-filters',JSON.stringify(sel))}catch(e){} });
+});
+const grid = $('grid');
+grid.innerHTML = P.map((p,i) => '<button class="card" type="button" data-i="'+i+'"><span class="cn"><span>('+p.no+')</span><span>'+esc(p.y)+'</span></span><span class="cl">'+esc(p.s[0].slice(0,3).join(' '))+'</span><span><span class="ct">'+esc(p.t)+'</span><span class="tags"><span>'+langName(p.l)+'</span></span></span></button>').join('') + '<p class="empty" id="empty" hidden>Nothing here with those filters. Try “All”.</p>';
+grid.addEventListener('click', e => { const c = e.target.closest('.card'); if(c) openPoem(+c.dataset.i); });
+const match = p => (sel.l==='all'||p.l===sel.l) && (sel.y==='all'||p.y===sel.y);
+function visible(){ return P.map((p,i)=>i).filter(i => match(P[i])); }
+function applyFilter(){
+  const cards = grid.querySelectorAll('.card'); let n = 0;
+  cards.forEach(c => { const ok = match(P[+c.dataset.i]); if(ok){ n++; c.classList.remove('gone'); requestAnimationFrame(()=>c.classList.remove('off')); } else { c.classList.add('off'); setTimeout(() => { if(c.classList.contains('off')) c.classList.add('gone'); }, 360); } });
+  $('count').textContent = n === P.length ? P.length+' poems' : n+' of '+P.length+' poems';
+  $('empty').hidden = n > 0;
+}
+
+/* reader */
+let open = -1, lastFocus = null, io = null;
+function openPoem(i){
+  open = i; const p = P[i];
+  if(!document.body.classList.contains('open')) lastFocus = document.activeElement;
+  $('pmeta').innerHTML = '<span>No. '+p.no+'</span><span>'+esc(fmt(p.d))+'</span><span>'+langName(p.l)+'</span>';
+  $('ptitle').textContent = p.t;
+  $('pbody').innerHTML = p.s.map(st => '<div class="stz">'+st.map(l => '<p class="ln">'+words(l,0)+'</p>').join('')+'</div>').join('');
+  const list = visible(); const at = list.indexOf(i);
+  $('pos').textContent = at >= 0 ? (at+1)+' / '+list.length : '';
+  $('sig').classList.remove('in');
+  const body = $('sbody'); body.scrollTop = 0;
+  document.body.classList.add('open'); clearTimeout(timer);
+  if(location.hash !== '#'+p.id) history.replaceState(null,'','#'+p.id);
+  if(io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { root: body, rootMargin: '0px 0px -12% 0px' });
+  body.querySelectorAll('.ln').forEach(l => io.observe(l)); io.observe($('sig'));
+  setTimeout(() => $('close').focus({preventScroll:true}), 50);
+}
+function step(d){ const list = visible(); if(!list.length) return; let at = list.indexOf(open); at = at < 0 ? 0 : (at + d + list.length) % list.length; openPoem(list[at]); }
+function closePoem(){
+  document.body.classList.remove('open'); open = -1;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(lastFocus) lastFocus.focus({preventScroll:true});
+  clearTimeout(timer); timer = setTimeout(showLine, 5000);
+}
+$('close').addEventListener('click', closePoem);
+$('veil').addEventListener('click', closePoem);
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('rand').addEventListener('click', () => { const list = visible().length ? visible() : P.map((p,i)=>i); let k; do { k = list[Math.floor(Math.random()*list.length)]; } while(k === open && list.length > 1); openPoem(k); });
+document.addEventListener('keydown', e => {
+  if(open < 0) return;
+  if(e.key === 'Escape') closePoem();
+  else if(e.key === 'ArrowRight') step(1);
+  else if(e.key === 'ArrowLeft') step(-1);
+  else if(e.key === 'Tab'){ const f = [...document.querySelectorAll('.sheet button')]; if(!f.length) return; const a = f[0], z = f[f.length-1]; if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+});
+function route(){ const h = location.hash.slice(1); const i = P.findIndex(p => p.id === h); if(i >= 0) openPoem(i); else if(open >= 0 && h !== 'home' && h !== 'index') closePoem(); }
+window.addEventListener('hashchange', route);
+
+/* start */
+applyFilter(); showLine(); route();
+
+const bio = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); bio.unobserve(e.target); } }), { threshold: .4 });
+bio.observe($('brand'));
+
+/* footer lines: each sized to fill the width exactly, left aligned */
+const fb = $('fbrand'), fits = [...fb.querySelectorAll('.fit')], smalls = [...fb.querySelectorAll('.fsm')];
+function fitAll(){ const W = fb.clientWidth; if(!W) return; fits.forEach(el => { el.style.fontSize = '100px'; const w = el.scrollWidth; if(w){ const px = Math.floor(100*W/w*0.99); el.style.fontSize = px+'px'; smalls.forEach(sm => sm.style.fontSize = Math.round(px*(+sm.dataset.r || .32))+'px'); } }); }
+const fro = new ResizeObserver(fitAll); fro.observe(fb);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+}
+</script>
+</body>
+</html>
